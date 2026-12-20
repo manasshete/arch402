@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
   ArrowRight,
-  ArrowLeft,
+  ArrowDown,
   Orbit,
   ShieldCheck,
   Wallet,
@@ -19,30 +19,22 @@ import {
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 
+const rate = 85;
 const slides = [
   {
     icon: Globe2,
-    name: "Global payments",
-    hint: "USDC on Stellar",
-    title: "AI payments,",
-    accent: "across borders.",
-    text: "Pay freelancers and merchants worldwide with USDC. Let your AI agent handle each milestone on Stellar.",
+    title: "Transfer",
+    text: "Send USDC across borders with AI agents on Stellar. Release funds as each milestone is approved.",
   },
   {
     icon: ShieldCheck,
-    name: "Secure escrow",
-    hint: "Milestone by milestone",
-    title: "Fund once,",
-    accent: "release in steps.",
-    text: "Split the project into milestones. Review the work and approve each release from escrow.",
+    title: "Escrow",
+    text: "Fund the project once. Review the work and approve each milestone before releasing payment.",
   },
   {
     icon: Wallet,
-    name: "Local payouts",
-    hint: "Bank or QR code",
-    title: "Send USDC,",
-    accent: "pay out locally.",
-    text: "Choose a bank account or QR code for each approved payout. Track every step from release to delivery.",
+    title: "Payout",
+    text: "Choose a bank or QR payout for each release. Follow every milestone in your payment timeline.",
   },
 ];
 const links = [
@@ -88,75 +80,103 @@ function initial(): Payment[] {
   sample.events.unshift(entry("Riya submitted Logo concepts"));
   return [sample];
 }
-function Home() {
+function Home({ payments }: { payments: Payment[] }) {
   const [index, set] = useState(0);
+  const [amount, change] = useState("100");
   const slide = slides[index];
+  const held = payments
+    .flatMap((p) => p.steps)
+    .reduce((sum, s) => sum + (s.status < 2 ? s.amount : 0), 0);
+  const inr = Math.round(Number(amount) * rate * 100) / 100;
   return (
     <main className="home">
       <section key={index} className="hero">
         <span className="eyebrow">
-          <Orbit size={16} /> Powered by Stellar
+          <Orbit size={16} /> Stellar Testnet
         </span>
-        <h1>
-          {slide.title}
-          <br />
-          <span>{slide.accent}</span>
-        </h1>
+        <h1>{slide.title}</h1>
         <p>{slide.text}</p>
         <div className="actions">
           <a className="pill" href="#create">
             Create payment <ArrowRight size={18} />
           </a>
           <button className="tour" onClick={() => set((index + 1) % 3)}>
-            <i>
-              <Play size={14} fill="currentColor" />
-            </i>
-            {index === 0
-              ? "How it works"
-              : index === 1
-                ? "Next step"
-                : "Back to start"}
+            <Play size={18} />
+            {["How it works", "Next step", "Back to start"][index]}
           </button>
         </div>
       </section>
-      <footer>
-        <div className="features">
-          {slides.map(({ icon: Icon, name, hint }, i) => (
-            <button
-              key={name}
-              aria-label={name}
-              aria-pressed={i === index}
-              onClick={() => set(i)}
-            >
-              <i>
-                <Icon size={22} />
-              </i>
-              <span>
-                {name}
-                <small>{hint}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="pager">
-          0{index + 1}
-          <div className="track">
-            <div style={{ width: ((index + 1) * 100) / 3 + "%" }} />
+      <div className="stage">
+        <a className="summary glass" href="#timeline">
+          <div className="row">
+            In escrow <ArrowUpRight size={17} />
           </div>
-          03
-          <button aria-label="Previous" onClick={() => set((index + 2) % 3)}>
-            <ArrowLeft />
+          <strong>{money(held)}</strong>
+          <small>Simulated balance</small>
+          <div className="wallet" />
+        </a>
+        <form
+          className="quote glass"
+          onSubmit={(e) => {
+            e.preventDefault();
+            location.hash = "create/" + inr;
+          }}
+        >
+          <label>
+            You send
+            <div className="currency">
+              <input
+                type="number"
+                aria-label="USDC amount"
+                min=".01"
+                max="11764705"
+                step=".01"
+                required
+                value={amount}
+                onChange={(e) => change(e.target.value)}
+              />
+              <b>
+                <span>$</span> USDC
+              </b>
+            </div>
+          </label>
+          <div className="divider">
+            <ArrowDown size={22} />
+          </div>
+          Recipient gets
+          <div className="currency">
+            <output>{money(inr)}</output>
+            <b>
+              <span>₹</span> INR
+            </b>
+          </div>
+          <small>1 USDC = ₹{rate} · Simulated</small>
+          <button className="pill">
+            Continue <ArrowRight size={16} />
           </button>
-          <button aria-label="Next" onClick={() => set((index + 1) % 3)}>
-            <ArrowRight />
+        </form>
+      </div>
+      <footer>
+        {slides.map(({ icon: Icon, title }, i) => (
+          <button aria-pressed={i === index} key={title} onClick={() => set(i)}>
+            <Icon size={20} />
+            {title}
           </button>
-        </div>
+        ))}
       </footer>
     </main>
   );
 }
-function Create({ save }: { save: (p: Payment) => void }) {
-  const [steps, set] = useState([step()]);
+function Create({
+  save,
+  amount,
+}: {
+  save: (p: Payment) => void;
+  amount: number;
+}) {
+  const [steps, set] = useState([
+    step("", amount > 0 && amount <= 999999999 ? amount : 0),
+  ]);
   const total =
     steps.reduce((sum, s) => sum + Math.round(s.amount * 100), 0) / 100;
   function edit(i: number, value: Partial<Step>) {
@@ -227,9 +247,9 @@ function Create({ save }: { save: (p: Payment) => void }) {
       )}
       <article>
         <b>
-          {money(total)} ≈ {(total / 85).toFixed(2)} USDC
+          {money(total)} ≈ {(total / rate).toFixed(2)} USDC
         </b>
-        <small>Sample quote · 1 USDC = ₹85</small>
+        <small>Sample quote · 1 USDC = ₹{rate}</small>
       </article>
       <button className="pill">
         Simulate funding <ArrowRight size={16} />
@@ -420,13 +440,14 @@ function App() {
         </button>
       </header>
       {!current[0] ? (
-        <Home />
+        <Home payments={payments} />
       ) : (
         <main className="panel" key={route}>
           <span className="eyebrow">SIMULATED · Browser preview</span>
           <h1>{current[1]}</h1>
           {page === "create" ? (
             <Create
+              amount={Number(id)}
               save={(p) => {
                 update([p, ...payments]);
                 location.hash = "timeline/" + p.id;
