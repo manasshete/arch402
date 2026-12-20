@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <title>Arch402</title>
+  <desc>Cross-border USDC milestone escrow on Stellar</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#151927"/>
+      <stop offset="1" stop-color="#262c42"/>
+    </linearGradient>
+    <linearGradient id="accent">
+      <stop stop-color="#d7ff8a"/>
+      <stop offset="1" stop-color="#76d99f"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 48V0H48" fill="none" stroke="#a8b4d1" stroke-opacity=".11"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="360" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#background)" d="M0 0h1200v360H0z"/>
+    <path fill="url(#grid)" d="M650 0h550v360H650z"/>
+    <g transform="translate(68 55)" fill="none" stroke="#cfff86" stroke-width="4" stroke-linecap="round">
+      <path d="M0 30V19a19 19 0 0 1 38 0v11M7 30V19a12 12 0 0 1 24 0v11M14 30V19a5 5 0 0 1 10 0v11"/>
+    </g>
+    <text x="68" y="176" fill="#f7f8ff" font-family="Segoe UI, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-4">Arch<tspan fill="url(#accent)">402</tspan></text>
+    <text x="71" y="229" fill="#e3e8f6" font-family="Segoe UI, Arial, sans-serif" font-size="29">Cross-border USDC escrow</text>
+    <text x="72" y="271" fill="#b9c3dc" font-family="Segoe UI, Arial, sans-serif" font-size="23">Pay as milestones are approved on Stellar.</text>
+    <g fill="none" stroke="#a4b1cd" stroke-opacity=".45">
+      <circle cx="928" cy="175" r="124"/>
+      <ellipse cx="928" cy="175" rx="76" ry="124"/>
+      <ellipse cx="928" cy="175" rx="32" ry="124"/>
+      <path d="M804 175h248m-233-62h218M819 237h218"/>
+    </g>
+    <path d="M768 217 865 145 976 212l113-91" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#cfff86" stroke="#253049" stroke-width="4">
+      <circle cx="768" cy="217" r="8"/>
+      <circle cx="865" cy="145" r="8"/>
+      <circle cx="976" cy="212" r="8"/>
+      <circle cx="1089" cy="121" r="8"/>
+    </g>
+  </g>
+</svg>

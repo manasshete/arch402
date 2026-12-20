@@ -1,22 +1,38 @@
 <div align="center">
 
-# Arch402
+<h1><img src="docs/arch402-banner.svg" alt="Arch402 — cross-border USDC milestone escrow on Stellar" width="100%"></h1>
 
-**Cross-border USDC payments with milestone escrow on Stellar**
+**[Open Arch402 ↗](https://arch402.vercel.app/#create)** · [On-chain proof](#on-chain-proof) · [Quickstart](#quickstart) · [Architecture](#architecture) · [API](#api-reference)
 
-Create an escrow, fund it once, and release payment as each milestone is approved.
-
-[Quickstart](#quickstart) · [How it works](#how-it-works) · [On-chain proof](#on-chain-proof) · [API](#api-reference) · [Project status](#project-status)
-
-**Stellar Testnet** · **Trustless Work** · **Reflector** · **TypeScript**
-
+Stellar Testnet · Trustless Work · Reflector · Build Your Bridge
 </div>
 
 ---
 
 Freelancers and clients working across borders need a clear answer to two questions. Has the client set aside the money, and what needs to happen before it is released? Arch402 puts both on-chain. A client funds a USDC escrow, the service provider submits milestone evidence, and the designated wallet approves and releases each payment. The browser wallet signs transactions and Arch402 verifies their receipts through Stellar RPC.
 
-Arch402 was built for the **Build Your Bridge** hackathon. The browser workflow uses real contracts and transactions on Stellar Testnet. Agent-driven payments are part of the project roadmap.
+## From agreement to payout
+
+| **Fund** | **Submit evidence** | **Approve** | **Release** |
+| :--- | :--- | :--- | :--- |
+| The client deposits USDC once for the whole project. | The service provider records evidence for the current milestone. | The client reviews and approves the milestone with their wallet. | The release signer sends that milestone’s share to the recipient. |
+
+## On-chain proof
+
+The [hosted API](https://arch402.vercel.app/api/health) completed a two-milestone escrow on Stellar Testnet with **three distinct wallets** for the client, service provider, and release signer.
+
+| Funded | Milestone 1 payout | Milestone 2 payout | Final escrow balance |
+| ---: | ---: | ---: | ---: |
+| **3 test USDC** | **0.997 test USDC** | **1.994 test USDC** | **0 test USDC** |
+
+| Step | Ledger | Stellar Expert |
+| --- | ---: | --- |
+| Deploy escrow | 6351373 | [Deployment receipt](https://stellar.expert/explorer/testnet/tx/205dfb58dcb386ddc3ba435ba76fc8ed46ee758bc33d8d132081b37cc41e5fd6) |
+| Fund escrow | 6351375 | [Funding receipt](https://stellar.expert/explorer/testnet/tx/cf545bcecd3fb5bf51e77cbdfdfe4396924a6986dedd1774fbcb56ab48cd791e) |
+| Release milestone 1 | 6351382 | [First release receipt](https://stellar.expert/explorer/testnet/tx/1a2caa5087c3ae5cffe63da222d47b6550fea07d0cfa9e35090a36ef452a2254) |
+| Release milestone 2 | 6351389 | [Second release receipt](https://stellar.expert/explorer/testnet/tx/d341ef8d5bcdeedb9a95aa562a16d94230bf688bbf1617fa5031e904ecd19a6f) |
+
+The recipient received **2.991 test USDC** after fees. The hosted API rejected requests and signatures from wallets outside the assigned role. The full three-wallet browser run is pending. [Escrow contract](https://stellar.expert/explorer/testnet/contract/CD6RRWFT7W4QGBLBUDILRKWZOL4CQZRLLEMEFKL2OYJHONYZE5R6MRNB)
 
 ## What you can do
 
@@ -30,7 +46,7 @@ Arch402 was built for the **Build Your Bridge** hackathon. The browser workflow 
 
 ## Quickstart
 
-**Requirements:** Node.js 22.12+ or Node.js 20.19.x, pnpm, and Git. For on-chain operations, use a Freighter-compatible browser wallet on **Stellar Testnet** and a Trustless Work testnet API key.
+**Requirements** · Node.js 22.12+ or Node.js 20.19.x, pnpm, and Git. For local on-chain operations, use Varial (formerly Freighter) or a compatible browser wallet on **Stellar Testnet** and a Trustless Work testnet API key.
 
 ```bash
 git clone https://github.com/manasshete/arch402.git
@@ -51,8 +67,8 @@ Open the [escrow workspace](http://localhost:5173/#create). Use the [health endp
 
 ### Run a two-milestone escrow
 
-1. **Prepare the wallets.** Connect a testnet wallet funded with test XLM for fees. The signer and recipient each need a test USDC trustline. Create the trustline in Arch402 and request test USDC for the funding wallet. [Circle Testnet Faucet](https://faucet.circle.com/)
-2. **Deploy the contract.** Enter the escrow title, recipient address, and two milestone amounts. Prepare, review, and sign in your wallet. Save the confirmed deployment transaction hash.
+1. **Prepare the wallets.** Give each testnet wallet test XLM for fees and create its test USDC trustline in Arch402. Request test USDC for the funding wallet. [Circle Testnet Faucet](https://faucet.circle.com/)
+2. **Deploy the contract.** Enter the escrow title, recipient address, release signer address, and two milestone amounts. The release signer defaults to the connected wallet. Prepare, review, and sign in your wallet. Save the confirmed deployment transaction hash.
 3. **Fund the escrow.** Under **Fund and manage an existing escrow**, enter the deployment hash and choose **Prepare next escrow step**. Review the total, sign, and wait for the receipt.
 4. **Submit, approve, and release.** Enter milestone evidence with the service-provider wallet. Prepare and sign each subsequent step with the appropriate role wallet. Repeat for milestone two.
 5. **Verify both releases.** Check the release receipts in Stellar Expert. If Trustless Work indexing is pending, verify the latest transaction again before preparing the next step.
@@ -66,34 +82,21 @@ pnpm start
 
 Express serves the compiled dashboard and API on [127.0.0.1:3000](http://127.0.0.1:3000) by default. This build uses Stellar Testnet.
 
-## How it works
+## Architecture
 
 ```mermaid
-flowchart LR
-    Dashboard["React dashboard"] <-->|Review and sign| Wallet["Freighter-compatible wallet"]
+flowchart TD
+    Dashboard["React / Vite dashboard"] <-->|Review and sign| Wallet["Varial / Freighter API"]
     Dashboard <-->|Previews and receipts| API["Express API"]
     API -->|Prepare escrow transactions and sync receipts| TW["Trustless Work"]
     API -->|Read state, submit signed XDR, verify receipts| Stellar["Stellar Testnet"]
     API -->|Read live price feeds| Reflector["Reflector"]
-    API -->|Write quotes and transaction records| Disk["Local storage on disk"]
+    API -->|Store quotes and transaction records| Storage["Private Vercel Blob / local disk"]
 ```
 
-The API checks the target contract and transaction arguments before returning unsigned Stellar XDR. On submission, it checks that the signed transaction matches the preview and validates the expected account signature. After Stellar confirms the transaction, receipt verification attempts to sync it with the Trustless Work indexer. Preview state lives in memory. Quotes, submission records, and locally tracked receipts live under `.arch402/`.
+The API checks the target contract and arguments before returning unsigned Stellar XDR. On submission, it checks that the signed transaction matches the preview and verifies the expected account signature. The wallet holds the signing keys. Once Stellar confirms the transaction, Arch402 verifies the receipt and attempts to sync it with the Trustless Work indexer.
 
-**Lifecycle** · Deploy → Fund → Submit evidence → Approve → Release → Repeat for the next milestone
-
-## On-chain proof
-
-A self-directed testnet escrow used one wallet for all roles. The workflow funded **2 test USDC** and completed both evidence, approval, and release sequences.
-
-| Step | Stellar ledger | Receipt |
-| --- | ---: | --- |
-| Deploy two-milestone escrow | 6349184 | [Deployment](https://stellar.expert/explorer/testnet/tx/18fe9de911b72315abab215c9ac566cb884ca040d0e041ce2b5f01afdb4af04c) |
-| Fund with 2 test USDC | 6349350 | [Funding](https://stellar.expert/explorer/testnet/tx/c25e1c10400beb37560460d8cd9138d0aa44c7d40e71dccbc7f84704f661e768) |
-| Release milestone 1 | 6349369 | [First release](https://stellar.expert/explorer/testnet/tx/555e514f9ca569a32e95ac39da88253e1b793167ce0230f68ad80813c3e6d92d) |
-| Release milestone 2 | 6349393 | [Second release](https://stellar.expert/explorer/testnet/tx/061b82f0e4fe4b80e83c80c1b83bc85cd7c6d051a11004378256ee3891e36573) |
-
-The recipient received **1.994 test USDC** after **0.006 test USDC** in protocol fees. The final contract balance was **0 USDC**. Signing was verified with Varial through the Freighter API. [Escrow contract](https://stellar.expert/explorer/testnet/contract/CDVUI4J2NQOO5QQEAZSEG2VYGMVT2HWLSEUD2L45V7MKGE7R2TTZFJWQ)
+On Vercel, authenticated previews work across function instances, and private Vercel Blob stores quotes, receipts, and duplicate-submission records. Local development stores records under `.arch402/`.
 
 ## API reference
 
@@ -102,7 +105,7 @@ The recipient received **1.994 test USDC** after **0.006 test USDC** in protocol
 | GET | `/api/health` | API liveness, configured network, and integration status. |
 | POST | `/api/quote` | Send `currency` (`EUR` or `USDC`) and a positive `amount`. Returns both amounts, the rate, source, and expiry. |
 | POST | `/api/escrow/trustline` | Send the public `signer` address to prepare a testnet USDC trustline transaction. |
-| POST | `/api/escrow/deploy` | Send `signer`, `receiver`, `title`, and `milestones` with `description` and decimal-string `amount` fields. Returns a deployment preview. |
+| POST | `/api/escrow/deploy` | Send `signer`, `receiver`, `title`, and `milestones` with `description` and decimal-string `amount` fields. Optional `releaseSigner` defaults to `signer`. Returns a deployment preview. |
 | POST | `/api/escrow/next` | Send `signer`, `deploymentHash`, and `evidence` for milestone submission. Returns the next eligible transaction preview. |
 | POST | `/api/escrow/submit` | Send the preview’s `transactionId` and wallet-signed `signedXdr`. Returns the submitted transaction hash and explorer link. |
 | GET | `/api/escrow/status/:hash` | Reads the on-chain status and ledger, returns the contract ID when available, and attempts to sync locally tracked receipts. |
@@ -112,7 +115,7 @@ Transaction previews include `unsignedXdr`, `txHash`, `feeStroops`, and `expires
 **Try a live quote** with PowerShell.
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:3000/api/quote -Method Post -ContentType 'application/json' -Body '{"currency":"EUR","amount":"50.00"}'
+Invoke-RestMethod https://arch402.vercel.app/api/quote -Method Post -ContentType 'application/json' -Body '{"currency":"EUR","amount":"50.00"}'
 ```
 
 ## Configuration
@@ -134,6 +137,7 @@ See [`.env.example`](.env.example) for the full configuration template. Keep cre
 | [`apps/web`](apps/web) | React and Vite dashboard, wallet connection, and escrow controls |
 | [`apps/api`](apps/api) | Express API, provider integrations, transaction validation, and tests |
 | [`apps/mcp`](apps/mcp) | MCP server scaffold with stdio transport |
+| [`api`](api) · [`vercel.json`](vercel.json) | Vercel function entry point and routing |
 | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) | Original project plan and integration decisions |
 
 Run the API suite with:
@@ -154,4 +158,5 @@ The tests cover milestone sequencing, duplicate deployment detection, receipt pa
 | **Fystack** | Separate sandbox wallet and receipt checks. Browser escrow uses wallet-extension signatures. |
 | **MCP** | Stdio server scaffold. Agent payment tools remain open. |
 | **Gaian and Passkey Kit** | Local bank or QR payouts and passkey approvals remain open. |
-| **Production readiness** | Mainnet validation, spend limits, durable storage, and operational recovery remain open. |
+| **Vercel** | Public deployment connected to Stellar Testnet, with private storage for application records. |
+| **Production readiness** | Mainnet validation, spend limits, and operational recovery remain open. |
