@@ -319,9 +319,17 @@ export function mount(host: HTMLElement, progress: () => number) {
     tilt = (e.clientX / innerWidth - 0.5) * 0.3;
   }
   window.addEventListener("pointermove", pointer);
+  let lastFrame = 0;
   function render(ms: number) {
     frame = requestAnimationFrame(render);
-    const p = reduced.matches ? Math.round(progress()) : progress();
+    const target = progress();
+    const elapsed = (ms - lastFrame) / 1000;
+    lastFrame = ms;
+    const p = reduced.matches
+      ? Math.round(target)
+      : previous < 0 || Math.abs(target - previous) < 0.0001
+        ? target
+        : T.MathUtils.damp(previous, target, 12, elapsed);
     if (reduced.matches && previous === p) return;
     previous = p;
     const t = reduced.matches ? 0 : ms * 0.001;

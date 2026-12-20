@@ -5,6 +5,10 @@ import {
   ArrowRight,
   ArrowDown,
   Orbit,
+  UserRound,
+  Layers,
+  Clock3,
+  FileText,
   ShieldCheck,
   Wallet,
   ChevronDown,
@@ -127,17 +131,14 @@ function Home({ payments }: { payments: Payment[] }) {
       let i = 0;
       while (i < sections.length - 1 && position >= sections[i + 1].offsetTop)
         i++;
-      progress = Math.min(
-        7,
-        i +
-          Math.max(
-            0,
-            (position - sections[i].offsetTop) / sections[i].offsetHeight,
-          ),
-      );
+      const start = sections[i].offsetTop;
+      const next = sections[i + 1];
+      progress = next
+        ? i + Math.max(0, (position - start) / (next.offsetTop - start))
+        : i;
       const current = Math.round(progress);
       const offset = position - sections[current].offsetTop;
-      main.style.setProperty("--offset", offset * 0.83 + "px");
+      main.style.setProperty("--offset", offset * 0.88 + "px");
       main.style.setProperty(
         "--fade",
         String(
@@ -163,13 +164,11 @@ function Home({ payments }: { payments: Payment[] }) {
     };
   }, []);
   function go(i: number) {
-    root.current
-      ?.querySelectorAll("section")
-      [i].scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
+    root.current?.querySelectorAll("section")[i].scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
   const held = payments
     .flatMap((p) => p.steps)
@@ -301,6 +300,31 @@ function Home({ payments }: { payments: Payment[] }) {
     </main>
   );
 }
+function Illustration({ chapter }: { chapter: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = ref.current!;
+    let dispose: (() => void) | undefined;
+    let active = true;
+    import("./scene")
+      .then(({ mount }) => {
+        if (active) dispose = mount(host, () => chapter);
+      })
+      .catch(() => host.classList.add("fallback"));
+    return () => {
+      active = false;
+      dispose?.();
+    };
+  }, [chapter]);
+  return (
+    <div
+      className="illustration"
+      ref={ref}
+      data-step={chapter}
+      aria-hidden="true"
+    />
+  );
+}
 function Create({
   save,
   amount,
@@ -318,6 +342,7 @@ function Create({
   }
   return (
     <form
+      className="workspace"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -329,65 +354,83 @@ function Create({
         );
       }}
     >
-      <label>
-        Payee
-        <input
-          required
-          name="payee"
-          pattern=".*\S.*"
-          placeholder="Name or wallet address"
-          maxLength={80}
-        />
-      </label>
-      <h3>Milestones</h3>
-      {steps.map((s, i) => (
-        <div className="row" key={i}>
+      <section className="sheet">
+        <label>
+          <span className="label">
+            <UserRound /> Payee
+          </span>
           <input
             required
+            name="payee"
             pattern=".*\S.*"
+            placeholder="Name or wallet address"
             maxLength={80}
-            aria-label={"Milestone " + (i + 1)}
-            placeholder="Deliverable"
-            value={s.name}
-            onChange={(e) => edit(i, { name: e.target.value })}
           />
-          <input
-            required
-            aria-label="Amount in INR"
-            type="number"
-            min=".01"
-            max="999999999"
-            step=".01"
-            placeholder="₹ INR"
-            value={s.amount || ""}
-            onChange={(e) => edit(i, { amount: Number(e.target.value) })}
-          />
-          {steps.length > 1 && (
-            <button
-              type="button"
-              aria-label="Remove milestone"
-              onClick={() => set(steps.filter((_, j) => i !== j))}
-            >
-              <Trash2 size={18} />
-            </button>
-          )}
+        </label>
+        <h3>
+          <Layers /> Milestones <small>{steps.length} of 5</small>
+        </h3>
+        {steps.map((s, i) => (
+          <div className="row item" key={i}>
+            <span className="number">{i + 1}</span>
+            <input
+              required
+              pattern=".*\S.*"
+              maxLength={80}
+              aria-label={"Milestone " + (i + 1)}
+              placeholder="Deliverable"
+              value={s.name}
+              onChange={(e) => edit(i, { name: e.target.value })}
+            />
+            <input
+              required
+              aria-label="Amount in INR"
+              type="number"
+              min=".01"
+              max="999999999"
+              step=".01"
+              placeholder="₹ INR"
+              value={s.amount || ""}
+              onChange={(e) => edit(i, { amount: Number(e.target.value) })}
+            />
+            {steps.length > 1 && (
+              <button
+                className="remove"
+                type="button"
+                aria-label="Remove milestone"
+                onClick={() => set(steps.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={18} />
+              </button>
+            )}
+          </div>
+        ))}
+        {steps.length < 5 && (
+          <button
+            className="add"
+            type="button"
+            onClick={() => set([...steps, step()])}
+          >
+            <Plus size={16} />
+            Add milestone
+          </button>
+        )}
+      </section>
+      <aside className="sheet summary">
+        <Illustration chapter={0} />
+        <div className="caption">Payment total</div>
+        <strong aria-live="polite">{money(total)}</strong>
+        <div className="converted">≈ {(total / rate).toFixed(2)} USDC</div>
+        <div className="line">
+          Sample rate <span>1 USDC = ₹{rate}</span>
         </div>
-      ))}
-      {steps.length < 5 && (
-        <button type="button" onClick={() => set([...steps, step()])}>
-          <Plus size={16} />
-          Add milestone
+        <div className="line">
+          Milestones <span>{steps.length}</span>
+        </div>
+        <button className="pill">
+          Simulate funding <ArrowRight size={16} />
         </button>
-      )}
-      <article>
-        <b>
-          {money(total)} ≈ {(total / rate).toFixed(2)} USDC
-        </b>
-        <small>Sample quote · 1 USDC = ₹{rate}</small>
-      </article>
-      <button className="pill">
-        Simulate funding <ArrowRight size={16} />
-      </button>
+      </aside>
     </form>
   );
 }
@@ -437,18 +480,62 @@ function App() {
   }
   function details(p: Payment) {
     return (
-      <section key={p.id}>
-        <h2>
-          {p.payee} · {money(p.steps.reduce((sum, s) => sum + s.amount, 0))}
-        </h2>
+      <section className="sheet" key={p.id}>
+        <div className="person">
+          <span className="avatar">{p.payee.slice(0, 1).toUpperCase()}</span>
+          <div>
+            <small>Payee</small>
+            <h2>{p.payee}</h2>
+          </div>
+          {review ? (
+            <a href={"#timeline/" + p.id}>
+              Timeline <ArrowUpRight size={16} />
+            </a>
+          ) : (
+            <div className="total">
+              <small>Payment total</small>
+              {money(p.steps.reduce((sum, s) => sum + s.amount, 0))}
+            </div>
+          )}
+        </div>
+        {!review && (
+          <>
+            <div className="meter">
+              {p.steps.map((s, i) => (
+                <span key={i}>
+                  <i style={{ width: (s.status / 3) * 100 + "%" }} />
+                </span>
+              ))}
+            </div>
+            <h3>
+              <Layers />
+              Milestones{" "}
+              <small>
+                {p.steps.filter((s) => s.status === 3).length} of{" "}
+                {p.steps.length} paid
+              </small>
+            </h3>
+          </>
+        )}
         {p.steps.map((s, i) =>
           review && s.status !== 1 ? null : (
             <article key={i + "-" + s.status}>
-              <b>
-                {s.name} · {money(s.amount)}
-              </b>
-              <small>{states[s.status]}</small>
-              {s.proof && <p>{s.proof}</p>}
+              <div className="entry">
+                <span className="number">
+                  {s.status === 3 ? <Check size={16} /> : i + 1}
+                </span>
+                <b>{s.name}</b>
+                <b>{money(s.amount)}</b>
+              </div>
+              <span className={"status phase" + s.status}>
+                {states[s.status]}
+              </span>
+              {s.proof && (
+                <p className="proof">
+                  <FileText size={17} />
+                  {s.proof}
+                </p>
+              )}
               {s.status === 0 && (
                 <form
                   className="row"
@@ -470,7 +557,7 @@ function App() {
                     pattern=".*\S.*"
                     placeholder="Evidence or URL"
                   />
-                  <button>
+                  <button className="pill">
                     <Send size={16} />
                     Submit
                   </button>
@@ -497,7 +584,7 @@ function App() {
                     </button>
                   </div>
                 ) : (
-                  <a href="#approvals">
+                  <a className="review" href={"#approvals/" + p.id}>
                     Review <ArrowUpRight size={16} />
                   </a>
                 ))}
@@ -518,22 +605,11 @@ function App() {
             </article>
           ),
         )}
-        {!review && (
-          <>
-            <h3>Activity</h3>
-            {p.events.map((event, i) => (
-              <p className="event" key={i}>
-                {event}
-              </p>
-            ))}
-          </>
-        )}
       </section>
     );
   }
   return (
     <div className={current[0] ? "app inside" : "app"}>
-      {current[0] && <div className="scene" />}
       <header>
         <a href="#" className="logo" onClick={() => toggle(false)}>
           <svg
@@ -560,8 +636,15 @@ function App() {
             </a>
           ))}
         </nav>
-        <a href={current[0] ? "#create" : "#timeline"} className="pill">
-          {current[0] ? "New payment" : "Open app"}
+        <a
+          href={current[0] && page !== "create" ? "#create" : "#timeline"}
+          className="pill"
+        >
+          {page === "create"
+            ? "Timeline"
+            : current[0]
+              ? "New payment"
+              : "Open app"}
           <ArrowUpRight size={17} />
         </a>
         <button
@@ -577,31 +660,26 @@ function App() {
         <Home payments={payments} />
       ) : (
         <main className="panel" key={route}>
-          <span className="eyebrow">SIMULATED · Browser preview</span>
-          <h1>{current[1]}</h1>
-          {page === "create" ? (
-            <Create
-              amount={Number(id)}
-              save={(p) => {
-                update([p, ...payments]);
-                location.hash = "timeline/" + p.id;
-              }}
-            />
-          ) : review ? (
-            pending ? (
-              payments
-                .filter((p) => p.steps.some((s) => s.status === 1))
-                .map(details)
-            ) : (
-              <>
-                <p>All caught up. No milestones need review.</p>
-                <a href="#timeline">
-                  View timeline <ArrowRight size={16} />
-                </a>
-              </>
-            )
-          ) : (
-            <>
+          <span className="eyebrow">
+            <Orbit size={16} />
+            Stellar Testnet · SIMULATED
+          </span>
+          <div className="heading">
+            <h1>
+              {page === "create"
+                ? "Create "
+                : review
+                  ? "Milestone "
+                  : "Payment "}
+              <span>
+                {page === "create"
+                  ? "payment"
+                  : review
+                    ? "approvals"
+                    : "timeline"}
+              </span>
+            </h1>
+            {page === "timeline" && (
               <select
                 aria-label="Payment"
                 value={selected.id}
@@ -613,8 +691,76 @@ function App() {
                   </option>
                 ))}
               </select>
+            )}
+          </div>
+          {page === "create" ? (
+            <Create
+              amount={Number(id)}
+              save={(p) => {
+                update([p, ...payments]);
+                location.hash = "timeline/" + p.id;
+              }}
+            />
+          ) : review ? (
+            <div className="workspace">
+              <div className="queue">
+                {pending ? (
+                  payments
+                    .filter((p) => p.steps.some((s) => s.status === 1))
+                    .sort((a, b) => Number(b.id === id) - Number(a.id === id))
+                    .map(details)
+                ) : (
+                  <section className="sheet empty">
+                    <ShieldCheck size={44} />
+                    <h2>All caught up</h2>
+                    <p>No milestones need review.</p>
+                    <a className="pill" href={"#timeline/" + selected.id}>
+                      View timeline <ArrowRight size={16} />
+                    </a>
+                  </section>
+                )}
+              </div>
+              <aside className="sheet summary">
+                <Illustration chapter={pending ? 4 : 5} />
+                <div className="caption">Awaiting approval</div>
+                <strong aria-live="polite">
+                  {money(
+                    payments
+                      .flatMap((p) => p.steps)
+                      .reduce(
+                        (sum, s) => sum + (s.status === 1 ? s.amount : 0),
+                        0,
+                      ),
+                  )}
+                </strong>
+                <div className="converted">
+                  {pending} {pending === 1 ? "milestone" : "milestones"}
+                </div>
+                <p>
+                  Approving a milestone releases its funds. Rejecting it returns
+                  the work for revision.
+                </p>
+              </aside>
+            </div>
+          ) : (
+            <div className="workspace">
               {details(selected)}
-            </>
+              <aside className="sheet history">
+                <Illustration chapter={6} />
+                <h3>
+                  <Clock3 /> Activity
+                </h3>
+                {selected.events.map((event, i) => {
+                  const [time, ...message] = event.split(" · ");
+                  return (
+                    <div className="event" key={selected.events.length - i}>
+                      <small>{time}</small>
+                      {message.join(" · ")}
+                    </div>
+                  );
+                })}
+              </aside>
+            </div>
           )}
         </main>
       )}
