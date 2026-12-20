@@ -26,6 +26,8 @@ const schema = z.object({
     "Use an HTTP or HTTPS URL",
   ),
   FYSTACK_API_KEY: optionalValue,
+  FYSTACK_API_SECRET: optionalValue,
+  FYSTACK_WORKSPACE_ID: optionalValue,
   FYSTACK_WALLET_ID: optionalValue,
   TRUSTLESS_WORK_API_KEY: optionalValue,
   GAIAN_API_KEY: optionalValue,

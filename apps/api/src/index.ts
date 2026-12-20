@@ -2,6 +2,7 @@ import express from "express";
 import { loadConfig } from "./config.js";
 import { createReflector } from "./integrations/reflector.js";
 import { quoteRouter } from "./routes/quote.js";
+import { walletConfigurationStatus } from "./services/walletEvidence.js";
 
 function start() {
   const config = loadConfig();
@@ -16,7 +17,7 @@ function start() {
       network: config.STELLAR_NETWORK,
       integrations: {
         reflector: reflector.status(),
-        fystack: "inactive",
+        fystack: walletConfigurationStatus(config),
         trustlessWork: "inactive",
         gaian: "inactive",
         passkeyKit: "inactive",
