@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
+import { FreighterWallet } from "./FreighterWallet";
 
 const rate = 85;
 const chapters = [
@@ -656,6 +657,7 @@ function App() {
           {open ? <X /> : <Menu />}
         </button>
       </header>
+      {current[0] && <FreighterWallet />}
       {!current[0] ? (
         <Home payments={payments} />
       ) : (

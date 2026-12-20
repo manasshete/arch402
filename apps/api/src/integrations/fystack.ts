@@ -1,12 +1,23 @@
 import { Environment, FystackSDK } from "@fystack/sdk";
+import { StrKey } from "@stellar/stellar-sdk";
 import { z } from "zod";
 
+type SandboxConfig = { apiKey: string; apiSecret: string; workspaceId: string; walletId: string };
 type WalletReader = { getWallets(): Promise<unknown> };
 
 const walletSchema = z.object({ id: z.string(), wallet_type: z.string() });
 
+export function createSandboxClient(config: SandboxConfig) {
+  return new FystackSDK({
+    credentials: { apiKey: config.apiKey, apiSecret: config.apiSecret },
+    workspaceId: config.workspaceId,
+    environment: Environment.Sandbox,
+    debug: false,
+  });
+}
+
 export function createSandboxWalletLookup(
-  config: { apiKey: string; apiSecret: string; workspaceId: string; walletId: string },
+  config: SandboxConfig,
   createReader: (options: {
     credentials: { apiKey: string; apiSecret: string };
     workspaceId: string;
@@ -37,4 +48,34 @@ export function createSandboxWalletLookup(
 
     return { walletId: wallet.id, environment: "sandbox", custody: "mpc" } as const;
   };
+}
+
+const stellarAsset = z.object({
+  wallet_id: z.string(),
+  asset_id: z.uuid(),
+  deposit_address: z.string().refine(StrKey.isValidEd25519PublicKey),
+  asset: z.object({
+    symbol: z.literal("XLM"),
+    is_native: z.literal(true),
+    network: z.object({
+      internal_code: z.literal("STELLAR_TESTNET"),
+      is_testnet: z.literal(true),
+    }),
+  }),
+});
+
+export async function lookupStellarTestnetAsset(
+  client: { getWalletAssets(walletId: string): Promise<unknown> },
+  walletId: string,
+) {
+  const assets = await client.getWalletAssets(walletId).catch(() => {
+    throw new Error("Fystack Sandbox wallet assets lookup failed");
+  });
+  for (const asset of z.array(z.unknown()).parse(assets)) {
+    const result = stellarAsset.safeParse(asset);
+    if (result.success && result.data.wallet_id === walletId) {
+      return { assetId: result.data.asset_id, address: result.data.deposit_address };
+    }
+  }
+  throw new Error("Configured MPC wallet does not expose native Stellar testnet XLM");
 }
