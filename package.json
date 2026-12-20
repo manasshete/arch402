@@ -1,8 +1,11 @@
 {
   "name": "arch402",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter web build"
+    "dev": "pnpm --parallel --filter @arch402/api --filter web run dev",
+    "build": "pnpm -r run build"
   }
 }
