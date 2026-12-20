@@ -226,7 +226,7 @@ export function mount(host: HTMLElement, progress: () => number) {
     );
     return g;
   }
-  const coins = [coin("$"), coin("₹"), coin("$")];
+  const coins = [coin("$"), coin("€"), coin("$")];
   const globe = group();
   mesh(globe, new T.SphereGeometry(2.32, 96, 64), metal(0x233557, 0.38, 0.5));
   const map = continents();

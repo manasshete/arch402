@@ -5,6 +5,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "start": "pnpm --filter @arch402/api start",
     "dev": "pnpm --parallel --filter @arch402/api --filter web run dev",
     "build": "pnpm -r run build"
   }

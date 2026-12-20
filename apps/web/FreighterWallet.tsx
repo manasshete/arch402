@@ -8,11 +8,13 @@ import {
 } from "@stellar/freighter-api";
 
 const testnetPassphrase = "Test SDF Network ; September 2015";
-const wrongNetwork = "Switch Freighter to Stellar Testnet, then connect again.";
+const wrongNetwork = "Switch your wallet to Stellar Testnet, then connect again.";
 const isPublicAddress = (address: string) => /^G[A-Z2-7]{55}$/.test(address);
 
-export function FreighterWallet() {
-  const [address, setAddress] = useState("");
+export function FreighterWallet({ address, setAddress }: {
+  address: string;
+  setAddress: (value: string) => void;
+}) {
   const [message, setMessage] = useState("");
   const [connecting, setConnecting] = useState(false);
 
@@ -25,7 +27,7 @@ export function FreighterWallet() {
       if (!active) return;
       if (wallet.error || !isPublicAddress(wallet.address)) {
         setAddress("");
-        setMessage("Freighter could not read the active account. Please reconnect.");
+        setMessage("Your wallet could not read the active account. Please reconnect.");
       } else if (wallet.networkPassphrase !== testnetPassphrase) {
         setAddress("");
         setMessage(wrongNetwork);
@@ -37,7 +39,7 @@ export function FreighterWallet() {
       active = false;
       watcher.stop();
     };
-  }, [connected]);
+  }, [connected, setAddress]);
 
   async function connect() {
     setConnecting(true);
@@ -45,7 +47,7 @@ export function FreighterWallet() {
     try {
       const availability = await isConnected();
       if (availability.error || !availability.isConnected) {
-        setMessage("Open Arch402 in a browser with the Freighter extension.");
+        setMessage("Open Arch402 in a browser with a Freighter-compatible wallet extension.");
         return;
       }
       const network = await getNetworkDetails();
@@ -55,7 +57,7 @@ export function FreighterWallet() {
       }
       const result = await requestAccess();
       if (result.error || !isPublicAddress(result.address)) {
-        setMessage("Freighter did not share an account address.");
+        setMessage("Your wallet did not share an account address.");
         return;
       }
       const activeNetwork = await getNetworkDetails();
@@ -65,7 +67,7 @@ export function FreighterWallet() {
       }
       setAddress(result.address);
     } catch {
-      setMessage("Could not connect to Freighter. Please try again.");
+      setMessage("Could not connect to your wallet. Please try again.");
     } finally {
       setConnecting(false);
     }
@@ -75,7 +77,7 @@ export function FreighterWallet() {
     <div className="freighter-wallet">
       {connected ? (
         <>
-          <span>Freighter · Stellar Testnet</span>
+          <span>Connected · Stellar Testnet</span>
           <a
             href={`https://stellar.expert/explorer/testnet/account/${address}`}
             target="_blank"
@@ -90,9 +92,9 @@ export function FreighterWallet() {
         </>
       ) : (
         <>
-          <span>Connect to share your public address. Freighter may remember this permission.</span>
+          <span>Connect to share your public address. Your wallet may remember this permission.</span>
           <button type="button" className="tour" disabled={connecting} onClick={connect}>
-            <Wallet size={16} /> {connecting ? "Connecting…" : "Connect Freighter"}
+            <Wallet size={16} /> {connecting ? "Connecting…" : "Connect wallet"}
           </button>
         </>
       )}

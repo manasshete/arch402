@@ -1,7 +1,9 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { createReflector } from "./integrations/reflector.js";
 import { quoteRouter } from "./routes/quote.js";
+import { escrowRouter } from "./routes/escrow.js";
 import { walletConfigurationStatus } from "./services/walletEvidence.js";
 
 function start() {
@@ -9,22 +11,24 @@ function start() {
   const app = express();
   app.disable("x-powered-by");
   const reflector = createReflector(config);
-  app.use("/quote", quoteRouter(reflector));
+  app.use(["/quote", "/api/quote"], quoteRouter(reflector));
+  app.use(["/escrow", "/api/escrow"], escrowRouter(config.TRUSTLESS_WORK_API_KEY));
 
-  app.get("/health", (_request, response) => {
+  app.get(["/health", "/api/health"], (_request, response) => {
     response.set("Cache-Control", "no-store").json({
       status: "ok",
       network: config.STELLAR_NETWORK,
       integrations: {
         reflector: reflector.status(),
         fystack: walletConfigurationStatus(config),
-        trustlessWork: "inactive",
+        trustlessWork: config.TRUSTLESS_WORK_API_KEY ? "configured" : "inactive",
         gaian: "inactive",
         passkeyKit: "inactive",
       },
     });
   });
 
+  app.use(express.static(fileURLToPath(new URL("../../web/dist/", import.meta.url))));
   const host = "127.0.0.1";
   app.listen(config.API_PORT, host, (error) => {
     if (error) {

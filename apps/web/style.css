@@ -605,6 +605,35 @@ footer:after {
   text-align: right;
   color: #ffe1a5;
 }
+.testnet-escrow {
+  margin-top: 24px;
+}
+.testnet-escrow button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.testnet-escrow h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.testnet-escrow fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.testnet-escrow label {
+  display: block;
+  margin-bottom: 12px;
+}
+.testnet-escrow .row {
+  flex-wrap: wrap;
+}
+.testnet-escrow .row input:first-child {
+  flex: 1;
+  min-width: 130px;
+}
 .panel {
   width: min(1120px, 100%);
   margin: clamp(22px, 5vh, 72px) auto 80px;
