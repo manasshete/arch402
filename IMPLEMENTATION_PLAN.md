@@ -2,7 +2,7 @@
 
 Build a Stellar testnet demo in 18 hours, starting from the first development session. The repository currently contains the brief only. Provider access, rates, signing support and payout corridors remain unverified.
 
-**Demo target** — Ask Claude Desktop to pay Riya ₹5,000 for a logo in two milestones. Show the live quote, funded escrow, proof, approval, first release and payout on the dashboard. Attempt an over-cap payment and show why it was blocked. Finish both milestones in the automated test to verify final settlement.
+**Demo target** — Ask Claude Desktop to pay Riya €50 for a logo in two milestones. Show the live quote, funded escrow, proof, approval, first release and payout on the dashboard. Attempt an over-cap payment and show why it was blocked. Finish both milestones in the automated test to verify final settlement.
 
 ## Build schedule
 
@@ -11,7 +11,7 @@ Times are elapsed hours from kickoff. Commit each working checkpoint separately 
 | Hours | Checkpoint | Work and exit test |
 |---|---|---|
 | 0–1 | 1. Scaffold | Set up Node 20+, TypeScript and pnpm workspaces for the Express API, stdio MCP server and React/Vite dashboard. Add Zod configuration, testnet validation, all placeholders from AGENT.md §12, and ignore .env. Run pnpm dev and check GET /health. Commit immediately. |
-| 1–2.5 | 2. Reflector | Verify testnet feed availability, price direction, precision and freshness. Implement getRate() and POST /quote for INR and USDC. Persist rate, amounts and expiry. Use curl to obtain a live ₹5,000 quote and check the conversion. |
+| 1–2.5 | 2. Reflector | Verify testnet feed availability, price direction, precision and freshness. Implement getRate() and POST /quote for EUR and USDC. Persist rate, amounts and expiry. Use curl to obtain a live €50 quote and check the conversion. |
 | 2.5–4.5 | 3. Fystack | Load or create a testnet wallet. Verify test USDC availability, trustline requirements and support for signing the transactions escrow needs. Submit a test transaction with a policy check and confirm its hash on the testnet explorer. |
 | 4.5–7 | 4. Trustless Work | Confirm payer, payee, approver and release roles. Deploy a two-milestone escrow, fund through Fystack, submit evidence, approve and release the first milestone. Verify the release hash and that the second allocation remains in escrow. Review scope here. |
 | 7–10 | 5. Payment flow | Implement Mongoose persistence, state validation, policy enforcement, retry handling and the payment and milestone routes in §7. Run scripts/e2e.ts from quote through release with real transaction hashes before building UI. |
@@ -22,6 +22,8 @@ Times are elapsed hours from kickoff. Commit each working checkpoint separately 
 | 17–18 | Submission | Check the final revision for secrets, verify setup and evidence links, confirm the submission requirements and submit before the deadline. |
 
 ## Integration decisions
+
+The demo uses EUR because Reflector's published testnet forex contracts omit INR. Phase 2 reads EUR/USD and USDC/USD from the [Reflector testnet deployments](https://orchestrator-testnet.reflector.network/config) and returns EUR per USDC. To request a quote, send `{"currency":"EUR","amount":"50.00"}` to `POST /quote` as JSON. Quotes expire after at most two minutes and are stored in the ignored `.arch402/quotes/` directory until Phase 5 adds MongoDB persistence.
 
 Before writing each wrapper, read the official quickstart or SDK, run a minimal sandbox call and record the working method and sanitized result. Never guess provider endpoints. At kickoff, check availability of MongoDB, Claude Desktop, testnet accounts and provider access without printing credentials.
 

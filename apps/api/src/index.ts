@@ -1,17 +1,21 @@
 import express from "express";
 import { loadConfig } from "./config.js";
+import { createReflector } from "./integrations/reflector.js";
+import { quoteRouter } from "./routes/quote.js";
 
 function start() {
   const config = loadConfig();
   const app = express();
   app.disable("x-powered-by");
+  const reflector = createReflector(config);
+  app.use("/quote", quoteRouter(reflector));
 
   app.get("/health", (_request, response) => {
     response.set("Cache-Control", "no-store").json({
       status: "ok",
       network: config.STELLAR_NETWORK,
       integrations: {
-        reflector: "inactive",
+        reflector: reflector.status(),
         fystack: "inactive",
         trustlessWork: "inactive",
         gaian: "inactive",

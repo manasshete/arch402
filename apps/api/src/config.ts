@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { config as dotenv } from "dotenv";
+import { StrKey } from "@stellar/stellar-sdk";
 import { z } from "zod";
 
 const optionalValue = z.preprocess(
@@ -28,7 +29,12 @@ const schema = z.object({
   FYSTACK_WALLET_ID: optionalValue,
   TRUSTLESS_WORK_API_KEY: optionalValue,
   GAIAN_API_KEY: optionalValue,
-  REFLECTOR_CONTRACT_ID: optionalValue,
+  REFLECTOR_CONTRACT_ID: optionalValue.refine(
+    (value) => value === undefined || StrKey.isValidContract(value),
+  ),
+  REFLECTOR_USDC_CONTRACT_ID: optionalValue.refine(
+    (value) => value === undefined || StrKey.isValidContract(value),
+  ),
   MAX_PAYMENT_USDC: positiveUsdcAmount,
   DAILY_CAP_USDC: positiveUsdcAmount,
   APPROVAL_THRESHOLD_USDC: positiveUsdcAmount,
