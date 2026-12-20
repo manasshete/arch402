@@ -1,6 +1,7 @@
 {
   "name": "arch402",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=20"
   },

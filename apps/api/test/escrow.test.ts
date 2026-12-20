@@ -31,6 +31,8 @@ test("duplicate deployment detection normalizes equivalent USDC amounts", () => 
   input.milestones[0].amount = "01.0000000";
   assert.equal(deploymentKey(input), key);
   assert.notEqual(deploymentKey({ ...input, receiver: "other" }), key);
+  assert.equal(deploymentKey({ ...input, releaseSigner: input.signer }), key);
+  assert.notEqual(deploymentKey({ ...input, releaseSigner: "releaser" }), key);
   input.milestones[0].amount = "1.0000001";
   assert.notEqual(deploymentKey(input), key);
 });

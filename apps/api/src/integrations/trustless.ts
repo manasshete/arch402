@@ -44,11 +44,12 @@ export function createTrustlessWork(apiKey: string) {
     async prepareDeployment(input: {
       signer: string;
       receiver: string;
+      releaseSigner?: string;
       engagementId: string;
       title: string;
       milestones: { description: string; amount: number }[];
     }) {
-      const { receiver, ...escrow } = input;
+      const { receiver, releaseSigner, ...escrow } = input;
       const { signer } = escrow;
       const result = await post("/deployer/multi-release", {
         ...escrow,
@@ -58,7 +59,7 @@ export function createTrustlessWork(apiKey: string) {
           approver: signer,
           serviceProvider: receiver,
           platformAddress: signer,
-          releaseSigner: signer,
+          releaseSigner: releaseSigner ?? signer,
           disputeResolver: signer,
         },
         milestones: escrow.milestones.map((milestone) => ({ ...milestone, receiver })),

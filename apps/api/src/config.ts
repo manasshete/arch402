@@ -44,7 +44,7 @@ const schema = z.object({
 });
 
 export function loadConfig() {
-  const { error } = dotenv({
+  const { error } = process.env.VERCEL ? {} : dotenv({
     path: fileURLToPath(new URL("../../../.env", import.meta.url)),
     quiet: true,
   });

@@ -1,0 +1,6 @@
+.env
+.env.*
+.arch402
+node_modules
+**/node_modules
+**/dist

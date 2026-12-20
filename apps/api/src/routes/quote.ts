@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import express from "express";
 import { z } from "zod";
 import type { createReflector } from "../integrations/reflector.js";
+import { writeRecord } from "../services/records.js";
 
-const quotesDirectory = new URL("../../../../.arch402/quotes/", import.meta.url);
 const requestSchema = z.object({
   currency: z.enum(["EUR", "USDC"]),
   amount: z.union([z.string(), z.number()])
@@ -76,11 +75,10 @@ export function quoteRouter(reflector: ReturnType<typeof createReflector>) {
       expiresAt: new Date(Math.min(Date.now() + 120_000, rate.validUntil)).toISOString(),
     };
     try {
-      await mkdir(quotesDirectory, { recursive: true });
-      await writeFile(new URL(`${quote.quoteId}.json`, quotesDirectory), JSON.stringify({
+      await writeRecord(`quotes/${quote.quoteId}.json`, JSON.stringify({
         ...quote,
         exactRate: { numerator: numerator.toString(), denominator: denominator.toString() },
-      }), { flag: "wx" });
+      }));
     } catch {
       console.error("Could not persist a quote");
       response.status(503).json({ error: "Quote storage is unavailable." });

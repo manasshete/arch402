@@ -88,6 +88,7 @@ export function TestnetEscrow({ address }: { address: string }) {
       const draft = await escrowRequest<Omit<Preview, "signer" | "kind">>("deploy", {
         signer,
         receiver: String(data.get("receiver")).trim(),
+        releaseSigner: String(data.get("releaseSigner")).trim() || undefined,
         title: data.get("title"),
         milestones: [1, 2].map((i) => ({
           description: data.get(`milestone-${i}`),
@@ -179,14 +180,16 @@ export function TestnetEscrow({ address }: { address: string }) {
     try {
       async function read() {
         const response = await fetch(`/api/escrow/status/${receipt.txHash}`, { signal: AbortSignal.timeout(30000) });
+        if (poll && response.status === 503) return undefined;
         if (!response.ok) throw new Error("Stellar testnet receipt lookup is unavailable.");
         return response.json();
       }
       let result = await read();
-      for (let attempt = 0; poll && result.status === "NOT_FOUND" && attempt < 8; attempt++) {
+      for (let attempt = 0; poll && (!result || result.status === "NOT_FOUND") && attempt < 8; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 1800));
         result = await read();
       }
+      if (!result) throw new Error("Stellar testnet receipt lookup is unavailable.");
       setMessage(result.syncPending ? "Confirmed on Stellar. Verify again to retry Trustless Work indexing." : "");
       if (result.status === "SUCCESS") {
         setLedger(result.contractId
@@ -208,7 +211,7 @@ export function TestnetEscrow({ address }: { address: string }) {
   return (
     <section className="sheet testnet-escrow">
       <h2><ShieldCheck size={22} /> Deploy a testnet escrow</h2>
-      <p>{!address && "Connect wallet above to enable transactions. "}Both accounts need a test USDC trustline. The signer approves releases and resolves disputes. Deployment costs a test XLM network fee and leaves the escrow unfunded.</p>
+      <p>{!address && "Connect wallet above to enable transactions. "}Each wallet needs a test USDC trustline. The connected wallet funds the escrow, approves milestones, and resolves disputes. The recipient submits evidence.</p>
       <div className="row">
         <button type="button" className="tour" disabled={!address || busy || Boolean(preview)} onClick={() => void prepareTrustline()}>
           Prepare testnet USDC trustline
@@ -224,6 +227,7 @@ export function TestnetEscrow({ address }: { address: string }) {
         <fieldset disabled={busy || Boolean(preview)}>
           <label>Escrow title<input name="title" required maxLength={64} /></label>
           <label>Recipient Stellar address<input name="receiver" required pattern="G[A-Z2-7]{55}" /></label>
+          <label>Release signer Stellar address<input name="releaseSigner" pattern="G[A-Z2-7]{55}" placeholder="Defaults to the connected wallet" /></label>
           {[1, 2].map((i) => (
             <div className="row" key={i}>
               <input name={`milestone-${i}`} required maxLength={120} aria-label={`Milestone ${i} description`} placeholder={`Milestone ${i}`} />

@@ -1,16 +1,17 @@
-import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { Address } from "@stellar/stellar-sdk";
 import { ActionError, actionInput, prepareStep } from "../services/escrowActions.js";
 import { Asset, BASE_FEE, Keypair, Networks, Operation, StrKey, Transaction, TransactionBuilder, rpc, scValToNative } from "@stellar/stellar-sdk";
 import express from "express";
 import { z } from "zod";
 import { createTrustlessWork, testnetUsdcIssuer, TrustlessWorkError } from "../integrations/trustless.js";
+import { deleteRecord, readRecord, writeRecord } from "../services/records.js";
 
 const address = z.string().refine(StrKey.isValidEd25519PublicKey);
 const deployment = z.object({
   signer: address,
   receiver: address,
+  releaseSigner: address.optional(),
   title: z.string().trim().min(1).max(64),
   milestones: z.array(z.object({
     description: z.string().trim().min(1).max(120),
@@ -18,24 +19,26 @@ const deployment = z.object({
   })).min(2).max(5),
 }).strict();
 const envelope = z.string().min(1).max(32768);
-const submission = z.object({ transactionId: z.uuid(), signedXdr: envelope }).strict();
-const submissions = new URL("../../../../.arch402/deployments/", import.meta.url);
+const submission = z.object({ transactionId: z.union([
+  z.uuid(), z.string().max(768).regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/),
+]), signedXdr: envelope }).strict();
+const previewSchema = z.object({
+  hash: z.string().regex(/^[a-f0-9]{64}$/), signer: address, expiresAt: z.number(),
+  key: z.string().optional(),
+});
+type Prepared = z.infer<typeof previewSchema>;
 
 export function deploymentKey(input: z.infer<typeof deployment>) {
   const terms = [input.signer, input.receiver, input.title,
     input.milestones.map(({ description, amount }) => [description, Number(amount)])];
+  if (input.releaseSigner && input.releaseSigner !== input.signer) terms.push(input.releaseSigner);
   return createHash("sha256").update(JSON.stringify(terms)).digest("hex");
 }
 
 async function existingHash(key: string) {
-  try {
-    const hash = await readFile(new URL(key, submissions), "utf8");
-    if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error("Incomplete transaction record");
-    return hash;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return undefined;
-  }
+  const hash = await readRecord("deployments/" + key);
+  if (hash !== undefined && !/^[0-9a-f]{64}$/.test(hash)) throw new Error("Incomplete transaction record");
+  return hash;
 }
 
 export function receiptContract(value: unknown) {
@@ -65,7 +68,7 @@ function validateDeployment(tx: Transaction, input: z.infer<typeof deployment>, 
     platform_fee: z.literal(0),
     roles: z.object({
       approver: signer, dispute_resolver: signer, platform: signer,
-      release_signer: signer, service_provider: z.literal(input.receiver),
+      release_signer: z.literal(input.releaseSigner ?? input.signer), service_provider: z.literal(input.receiver),
     }).strict(),
     trustline: z.object({ address: z.literal(new Asset("USDC", testnetUsdcIssuer).contractId(Networks.TESTNET)) }),
     milestones: z.array(z.object({
@@ -92,7 +95,21 @@ export function escrowRouter(apiKey?: string) {
   const router = express.Router();
   const trustless = apiKey ? createTrustlessWork(apiKey) : undefined;
   const stellar = new rpc.Server("https://soroban-testnet.stellar.org", { timeout: 12_000 });
-  const prepared = new Map<string, { hash: string; signer: string; expiresAt: number; key?: string }>();
+  const prepared = new Map<string, Prepared>();
+  const secret = process.env.ESCROW_PREVIEW_SECRET;
+  if (process.env.VERCEL && !secret) throw new Error("Missing escrow preview signing secret");
+  const authenticate = (payload: string) => createHmac("sha256", secret!).update(payload).digest();
+
+  function readPreview(id: string) {
+    if (!secret) return prepared.get(id);
+    const [payload, signature] = id.split(".");
+    if (!signature || !timingSafeEqual(authenticate(payload), Buffer.from(signature, "base64url"))) return undefined;
+    try {
+      return previewSchema.parse(JSON.parse(Buffer.from(payload, "base64url").toString("utf8")));
+    } catch {
+      return undefined;
+    }
+  }
   router.use((_request, response, next) => {
     response.set("Cache-Control", "no-store");
     next();
@@ -117,7 +134,13 @@ export function escrowRouter(apiKey?: string) {
         !Number.isSafeInteger(expiresAt) || expiresAt <= now) {
       throw new Error("Unexpected unsigned transaction");
     }
-    prepared.set(transactionId, { hash: transaction.hash().toString("hex"), signer, expiresAt, key });
+    const item = { hash: transaction.hash().toString("hex"), signer, expiresAt, key };
+    if (secret) {
+      const payload = Buffer.from(JSON.stringify(item)).toString("base64url");
+      transactionId = payload + "." + authenticate(payload).toString("base64url");
+    } else {
+      prepared.set(transactionId, item);
+    }
     return {
       transactionId,
       unsignedXdr: transaction.toXDR(),
@@ -172,18 +195,14 @@ export function escrowRouter(apiKey?: string) {
     }
   });
 
-  const receipts = new URL("../../../../.arch402/receipts/", import.meta.url);
   const syncing = new Map<string, Promise<void>>();
   async function syncReceipt(hash: string, ledger: number) {
     if (!trustless) return;
-    const file = new URL(hash + ".json", receipts);
-    const record = await readFile(file, "utf8").catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") throw error;
-      return undefined;
-    });
+    const file = "receipts/" + hash + ".json";
+    const record = await readRecord(file);
     if (!record || JSON.parse(record).indexed) return;
     await trustless.sync(hash);
-    await writeFile(file, JSON.stringify({ ...JSON.parse(record), ledger, indexed: true }));
+    await writeRecord(file, JSON.stringify({ ...JSON.parse(record), ledger, indexed: true }), true);
   }
   router.get("/status/:hash", async (request, response) => {
     const hash = z.string().regex(/^[0-9a-f]{64}$/).safeParse(request.params.hash);
@@ -260,7 +279,7 @@ export function escrowRouter(apiKey?: string) {
 
   router.post("/submit", async (request, response) => {
     const input = submission.safeParse(request.body);
-    const expected = input.success ? prepared.get(input.data.transactionId) : undefined;
+    const expected = input.success ? readPreview(input.data.transactionId) : undefined;
     if (!input.success || !expected) {
       response.status(400).json({ error: "No matching transaction preview exists." });
       return;
@@ -288,27 +307,26 @@ export function escrowRouter(apiKey?: string) {
     };
     const operation = signed.operations[0];
     if (operation.type === "invokeHostFunction") {
+      const path = "receipts/" + expected.hash + ".json";
       try {
         const call = operation.func.invokeContract();
-        await mkdir(receipts, { recursive: true });
-        await writeFile(new URL(expected.hash + ".json", receipts), JSON.stringify({
+        await writeRecord(path, JSON.stringify({
           hash: expected.hash, signer: expected.signer, at: new Date().toISOString(),
           contractId: Address.fromScAddress(call.contractAddress()).toString(),
           method: call.functionName().toString(), indexed: false,
-        }), { flag: "wx" });
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
+        }));
+      } catch {
+        if (!await readRecord(path).catch(() => undefined)) {
           response.status(503).json({ error: "Cannot store the transaction record. Nothing was submitted." });
           return;
         }
       }
     }
-    let reservation: URL | undefined;
+    let reservation: string | undefined;
     if (expected.key) {
-      const path = new URL(expected.key, submissions);
+      const path = "deployments/" + expected.key;
       try {
-        await mkdir(submissions, { recursive: true });
-        await writeFile(path, expected.hash, { flag: "wx" });
+        await writeRecord(path, expected.hash);
         reservation = path;
       } catch {
         const previous = await existingHash(expected.key).catch(() => undefined);
@@ -326,7 +344,7 @@ export function escrowRouter(apiKey?: string) {
     try {
       const sent = await stellar.sendTransaction(signed);
       if (sent.status === "ERROR") {
-        if (reservation) await unlink(reservation);
+        if (reservation) await deleteRecord(reservation);
         response.status(422).json({ ...result, error: "Stellar testnet rejected the transaction." });
         return;
       }

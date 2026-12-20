@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm --filter @arch402/api build && pnpm --filter web build",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/handler?route=:path*" }
+  ],
+  "functions": {
+    "api/**/*.mjs": { "maxDuration": 60 }
+  }
+}
