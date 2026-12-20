@@ -1,0 +1,486 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    16px "DM Sans Variable",
+    sans-serif;
+  color: white;
+}
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.25s,
+    background 0.3s;
+}
+button:hover,
+a:hover {
+  transform: translateY(-2px);
+}
+button:active,
+a:active {
+  transform: scale(0.97);
+}
+svg {
+  flex: none;
+  stroke-width: 1.7;
+}
+.logo svg {
+  stroke-width: 4;
+}
+.app {
+  min-height: 100svh;
+  isolation: isolate;
+  padding: 0 6.5vw;
+  display: flex;
+  flex-direction: column;
+}
+.scene,
+.scene:before,
+.scene:after {
+  position: fixed;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+.scene {
+  overflow: hidden;
+  z-index: -1;
+}
+.scene:before {
+  background: url(./bridge.png) 60% center/cover;
+  animation: drift 28s ease-in-out infinite alternate;
+}
+.scene:after {
+  background:
+    linear-gradient(90deg, #03243570, transparent 64%),
+    linear-gradient(#04243635, transparent 25%, transparent 64%, #041618df);
+}
+@keyframes drift {
+  to {
+    transform: scale(1.055);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(5px);
+  }
+}
+header,
+footer,
+.actions,
+.features,
+.pager,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+header,
+footer {
+  justify-content: space-between;
+  animation: arrive 0.75s both;
+}
+header {
+  height: clamp(92px, 13vh, 135px);
+  position: relative;
+  z-index: 3;
+}
+.logo {
+  font-size: 27px;
+  letter-spacing: -1.4px;
+  font-weight: 680;
+}
+nav,
+i,
+.eyebrow,
+.pager button {
+  background: #ffffff12;
+  border: 1px solid #ffffff40;
+  backdrop-filter: blur(18px);
+  border-radius: 50px;
+}
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 5px;
+  white-space: nowrap;
+}
+nav a {
+  padding: 11px 21px;
+  font-size: 14px;
+}
+nav a:hover,
+nav .active,
+.pager button:hover,
+.features button:hover i,
+.features [aria-pressed="true"] i {
+  background: #ffffff29;
+  border-radius: 40px;
+}
+.pill {
+  background: white;
+  color: #102d3b;
+  border-radius: 50px;
+  font-size: 15px;
+  gap: 20px;
+  padding: 17px 26px;
+  font-weight: 680;
+  box-shadow: 0 4px 18px #0001;
+}
+.pill:hover {
+  background: #ffebd6;
+}
+header .pill {
+  padding: 13px 21px;
+  font-size: 14px;
+  gap: 14px;
+}
+.menu {
+  display: none;
+}
+.home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hero {
+  margin: auto 0;
+  padding: 5vh 0 10vh;
+}
+.hero > * {
+  animation: arrive 0.7s backwards;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+h1 {
+  font-size: clamp(68px, min(7.35vw, 11vh), 148px);
+  letter-spacing: -0.068em;
+  line-height: 1;
+  margin: 22px 0;
+  font-weight: 580;
+}
+.hero h1 {
+  animation-delay: 0.08s;
+}
+h1 span {
+  background: linear-gradient(100deg, #ffd2a2, #ffbcb4, #f0cdfd);
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  animation-delay: 0.16s;
+  max-width: 445px;
+  font-size: clamp(17px, 1.28vw, 21px);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 9px #001b29;
+  margin: 0 0 32px;
+}
+.actions {
+  animation-delay: 0.24s;
+  gap: 27px;
+}
+.tour {
+  font-size: 15px;
+  text-shadow: 0 1px 6px #000;
+}
+i,
+.pager button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+footer {
+  padding: 26px 0 5.5vh;
+  animation-delay: 0.3s;
+}
+.features {
+  gap: 4vw;
+}
+.features button {
+  text-align: left;
+  font-size: 15px;
+  gap: 13px;
+}
+small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.82;
+  margin-top: 4px;
+}
+.pager {
+  gap: 12px;
+  font-size: 13px;
+}
+.track {
+  width: 75px;
+  height: 2px;
+  background: #ffffff50;
+}
+.track div {
+  background: white;
+  height: 100%;
+  transition: width 0.5s;
+}
+.pager button {
+  width: 40px;
+  height: 40px;
+}
+.pager button:first-of-type {
+  margin-left: 14px;
+}
+.pager svg {
+  width: 18px;
+}
+.inside .scene:after {
+  background: #03243655;
+  backdrop-filter: blur(5px);
+}
+.panel {
+  width: min(100%, 620px);
+  margin: 4vh auto 9vh;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid #fff4;
+  border-radius: 32px;
+  background: #042737ce;
+  backdrop-filter: blur(30px);
+  animation: arrive 0.45s;
+  overflow-wrap: anywhere;
+}
+.panel h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  margin-bottom: 32px;
+}
+.panel h2 {
+  letter-spacing: -0.04em;
+}
+.panel .eyebrow {
+  color: #ffdaae;
+}
+input,
+select {
+  background: #ffffff12;
+  border: 1px solid #ffffff50;
+  padding: 14px;
+  border-radius: 13px;
+  font: inherit;
+  color: white;
+  width: 100%;
+  min-width: 0;
+}
+option {
+  color: #123;
+}
+input::placeholder {
+  color: #fffc;
+}
+label input,
+.row,
+article a {
+  margin-top: 12px;
+}
+.row {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.row input[type="number"] {
+  width: 36%;
+  flex: none;
+}
+.panel button,
+.panel a {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.panel .pill {
+  padding: 13px 20px;
+}
+article {
+  padding: 20px;
+  background: #ffffff10;
+  margin: 18px 0;
+  border-radius: 18px;
+  animation: arrive 0.4s;
+}
+article small {
+  font-size: 15px;
+  color: #ffe2bd;
+}
+.event {
+  border-left: 2px solid #ffc8b0;
+  padding-left: 15px;
+  font-size: 15px;
+}
+@media (max-width: 1050px) {
+  .features {
+    gap: 22px;
+  }
+  .features small {
+    display: none;
+  }
+  nav a {
+    padding: 10px 13px;
+  }
+}
+@media (max-width: 870px) {
+  .menu {
+    display: flex;
+  }
+  header .pill {
+    margin-left: auto;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    top: 85%;
+    background: #093245;
+    width: 100%;
+    padding: 14px;
+    border-radius: 20px;
+  }
+  .features span {
+    display: none;
+  }
+  .features {
+    gap: 10px;
+  }
+  .scene:before {
+    background-position: 72% center;
+  }
+}
+@media (max-width: 620px) {
+  header {
+    height: 82px;
+    gap: 14px;
+  }
+  .logo {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .logo svg {
+    width: 30px;
+  }
+  header .pill {
+    padding: 10px 14px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero {
+    margin: 0;
+    padding: 2.5vh 0 26vh;
+  }
+  .hero h1 {
+    font-size: 12vw;
+    margin: 18px 0;
+  }
+  .hero p {
+    font-size: 16px;
+    max-width: 345px;
+    margin-bottom: 24px;
+  }
+  .scene:before {
+    background-position: 91% center;
+  }
+  .scene:after {
+    background: linear-gradient(
+      #032737aa,
+      #042c4390 42%,
+      transparent 65%,
+      #03171cda
+    );
+  }
+  .actions {
+    gap: 14px;
+  }
+  .actions .pill {
+    font-size: 13px;
+    gap: 7px;
+    padding: 14px 16px;
+  }
+  .tour {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .tour i {
+    width: 34px;
+    height: 34px;
+  }
+  .track {
+    width: 38px;
+  }
+  .features i {
+    width: 34px;
+    height: 34px;
+  }
+  .features svg {
+    width: 17px;
+  }
+  .pager {
+    gap: 7px;
+  }
+  .pager button:first-of-type {
+    margin-left: 0;
+  }
+  .pager button {
+    width: 32px;
+    height: 32px;
+  }
+  .panel {
+    margin-top: 1vh;
+  }
+  .row {
+    gap: 7px;
+  }
+  .panel input {
+    padding: 11px;
+  }
+  .panel article {
+    padding: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .track {
+    display: none;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .hero {
+    padding: 2vh 0 17vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
