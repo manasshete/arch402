@@ -1,6 +1,11 @@
 <div align="center">
 
-<h1><img src="docs/arch402-banner.svg" alt="Arch402 — cross-border USDC milestone escrow on Stellar" width="100%"></h1>
+<h1>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/arch402-banner.svg">
+    <img src="docs/arch402-motion.gif" alt="Arch402 — cross-border USDC escrow on Stellar. Fund, submit evidence, approve, and release each milestone." width="100%">
+  </picture>
+</h1>
 
 **[Open Arch402 ↗](https://arch402.vercel.app/#create)** · [On-chain proof](#on-chain-proof) · [Quickstart](#quickstart) · [Architecture](#architecture) · [API](#api-reference)
 
@@ -33,6 +38,9 @@ The [hosted API](https://arch402.vercel.app/api/health) completed a two-mileston
 | Release milestone 2 | 6351389 | [Second release receipt](https://stellar.expert/explorer/testnet/tx/d341ef8d5bcdeedb9a95aa562a16d94230bf688bbf1617fa5031e904ecd19a6f) |
 
 The recipient received **2.991 test USDC** after fees. The hosted API rejected requests and signatures from wallets outside the assigned role. The full three-wallet browser run is pending. [Escrow contract](https://stellar.expert/explorer/testnet/contract/CD6RRWFT7W4QGBLBUDILRKWZOL4CQZRLLEMEFKL2OYJHONYZE5R6MRNB)
+
+> [!TIP]
+> To verify either release in Arch402, copy its hash from Stellar Expert and paste it into **Transaction receipt** in the [live escrow workspace](https://arch402.vercel.app/#create). Then select **Verify on testnet**.
 
 ## What you can do
 
@@ -92,6 +100,10 @@ flowchart TD
     API -->|Read state, submit signed XDR, verify receipts| Stellar["Stellar Testnet"]
     API -->|Read live price feeds| Reflector["Reflector"]
     API -->|Store quotes and transaction records| Storage["Private Vercel Blob / local disk"]
+    classDef app fill:#262e40,stroke:#8febcc,color:#f5f7ff
+    classDef stellar fill:#303c3d,stroke:#bcf66c,color:#f5f7ff
+    class Dashboard,Wallet,API,Storage app
+    class TW,Stellar,Reflector stellar
 ```
 
 The API checks the target contract and arguments before returning unsigned Stellar XDR. On submission, it checks that the signed transaction matches the preview and verifies the expected account signature. The wallet holds the signing keys. Once Stellar confirms the transaction, Arch402 verifies the receipt and attempts to sync it with the Trustless Work indexer.
