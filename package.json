@@ -1,0 +1,8 @@
+{
+  "name": "arch402",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build"
+  }
+}
