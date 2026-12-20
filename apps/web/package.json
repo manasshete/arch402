@@ -7,15 +7,21 @@
     "build": "tsc && vite build"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.5",
+    "lucide-react": "^0.544.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "lucide-react": "^0.544.0",
-    "@fontsource-variable/dm-sans": "^5.2.5"
+    "three": "0.180.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "vite": "^7.1.0",
-    "typescript": "^5.9.2",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@types/react-dom": "^19",
+    "@types/three": "0.180.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.0"
   }
 }

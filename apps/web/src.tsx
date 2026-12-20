@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -7,35 +7,67 @@ import {
   Orbit,
   ShieldCheck,
   Wallet,
-  Play,
+  ChevronDown,
   Menu,
   X,
   Plus,
   Trash2,
   Check,
   Send,
-  Globe2,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 
 const rate = 85;
-const slides = [
-  {
-    icon: Globe2,
-    title: "Transfer",
-    text: "Send USDC across borders with AI agents on Stellar. Release funds as each milestone is approved.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Escrow",
-    text: "Fund the project once. Review the work and approve each milestone before releasing payment.",
-  },
-  {
-    icon: Wallet,
-    title: "Payout",
-    text: "Choose a bank or QR payout for each release. Follow every milestone in your payment timeline.",
-  },
+const chapters = [
+  [
+    "Overview",
+    "Payments",
+    "beyond borders.",
+    "Let your AI agent pay freelancers in USDC on Stellar. You decide when each milestone gets paid.",
+  ],
+  [
+    "The project",
+    "One project.",
+    "Two currencies.",
+    "Riya designs logos in India. Her client holds USDC and wants to pay ₹5,000 in two stages.",
+  ],
+  [
+    "AI agent",
+    "Start with",
+    "a message.",
+    "“Pay Riya ₹2,000 for the concepts and ₹3,000 for the finished logo.”",
+  ],
+  [
+    "Conversion",
+    "Check the",
+    "exchange rate.",
+    "At ₹85 per USDC, Riya’s ₹5,000 project costs about 58.82 USDC. Try your own amount.",
+  ],
+  [
+    "Escrow",
+    "Fund both",
+    "milestones.",
+    "The client deposits the full amount in escrow. Riya can see the funds are reserved before she starts.",
+  ],
+  [
+    "Approval",
+    "Approve the",
+    "first delivery.",
+    "Riya shares her concepts. The client approves ₹2,000 for release. The remaining ₹3,000 stays in escrow.",
+  ],
+  [
+    "Payout",
+    "From USDC",
+    "to rupees.",
+    "Riya receives the first payout in India. Once the client approves her final logo, the second payment follows.",
+  ],
+  [
+    "Get started",
+    "Your turn",
+    "to send.",
+    "Try the simulated payment flow. Choose a payee, set up milestones and track each release.",
+  ],
 ];
 const links = [
   ["", "Home"],
@@ -83,86 +115,188 @@ function initial(): Payment[] {
 function Home({ payments }: { payments: Payment[] }) {
   const [index, set] = useState(0);
   const [amount, change] = useState("100");
-  const slide = slides[index];
+  const root = useRef<HTMLElement>(null);
+  const visual = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const main = root.current!,
+      host = visual.current!;
+    const sections = Array.from(main.querySelectorAll("section"));
+    let progress = 0;
+    function scroll() {
+      const position = window.scrollY;
+      let i = 0;
+      while (i < sections.length - 1 && position >= sections[i + 1].offsetTop)
+        i++;
+      progress = Math.min(
+        7,
+        i +
+          Math.max(
+            0,
+            (position - sections[i].offsetTop) / sections[i].offsetHeight,
+          ),
+      );
+      const current = Math.round(progress);
+      const offset = position - sections[current].offsetTop;
+      main.style.setProperty("--offset", offset * 0.83 + "px");
+      main.style.setProperty(
+        "--fade",
+        String(
+          Math.min(1, Math.max(0, (0.5 - Math.abs(progress - current)) * 5)),
+        ),
+      );
+      set(current);
+      main.style.setProperty("--progress", String(progress / 7));
+    }
+    scroll();
+    window.addEventListener("scroll", scroll);
+    window.addEventListener("resize", scroll);
+    let cleanup: (() => void) | undefined;
+    import("./scene")
+      .then(({ mount }) => {
+        if (host.isConnected) cleanup = mount(host, () => progress);
+      })
+      .catch(() => host.classList.add("fallback"));
+    return () => {
+      cleanup?.();
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", scroll);
+    };
+  }, []);
+  function go(i: number) {
+    root.current
+      ?.querySelectorAll("section")
+      [i].scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  }
   const held = payments
     .flatMap((p) => p.steps)
     .reduce((sum, s) => sum + (s.status < 2 ? s.amount : 0), 0);
   const inr = Math.round(Number(amount) * rate * 100) / 100;
   return (
-    <main className="home">
-      <section key={index} className="hero">
-        <span className="eyebrow">
-          <Orbit size={16} /> Stellar Testnet
-        </span>
-        <h1>{slide.title}</h1>
-        <p>{slide.text}</p>
-        <div className="actions">
-          <a className="pill" href="#create">
-            Create payment <ArrowRight size={18} />
-          </a>
-          <button className="tour" onClick={() => set((index + 1) % 3)}>
-            <Play size={18} />
-            {["How it works", "Next step", "Back to start"][index]}
-          </button>
-        </div>
-      </section>
-      <div className="stage">
-        <a className="summary glass" href="#timeline">
-          <div className="row">
-            In escrow <ArrowUpRight size={17} />
+    <main className="home" ref={root}>
+      <div
+        ref={visual}
+        className="visual"
+        data-step={index}
+        aria-hidden="true"
+      />
+      {chapters.map(([label, title, accent, description], i) => (
+        <section key={label} className={i === index ? "present" : ""}>
+          <div className="copy">
+            <span className="eyebrow">
+              <Orbit size={16} />
+              {i === 0 ? "Stellar Testnet · Simulation" : label}
+            </span>
+            <h1>
+              {title}
+              <br />
+              <span>{accent}</span>
+            </h1>
+            <p>{description}</p>
+            {(i === 0 || i === 7) && (
+              <div className="actions">
+                <a className="pill" href="#create">
+                  Create payment <ArrowRight size={18} />
+                </a>
+                <button className="tour" onClick={() => go(i === 0 ? 1 : 0)}>
+                  {i === 0 ? "How it works" : "Back to top"}{" "}
+                  <ChevronDown size={18} />
+                </button>
+              </div>
+            )}
+            {i === 2 && (
+              <div className="reply">
+                <Check size={18} /> Two milestones · ₹5,000 total
+              </div>
+            )}
+            {i === 4 && (
+              <div className="reply">
+                <ShieldCheck size={20} /> ₹5,000 reserved in escrow
+              </div>
+            )}
+            {i === 5 && (
+              <div className="reply">
+                <Check size={18} /> ₹2,000 released · ₹3,000 held
+              </div>
+            )}
+            {i === 6 && (
+              <div className="reply">
+                <Wallet size={18} /> Bank or QR payout
+              </div>
+            )}
+            {i === 7 && (
+              <a className="balance" href="#timeline">
+                Simulated escrow balance · {money(held)}{" "}
+                <ArrowUpRight size={16} />
+              </a>
+            )}
+            {i === 3 && (
+              <form
+                className="quote glass"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  location.hash = "create/" + inr;
+                }}
+              >
+                <label>
+                  You send
+                  <div className="currency">
+                    <input
+                      type="number"
+                      aria-label="USDC amount"
+                      min=".01"
+                      max="11764705"
+                      step=".01"
+                      required
+                      value={amount}
+                      onChange={(e) => change(e.target.value)}
+                    />
+                    <b>
+                      <span>$</span> USDC
+                    </b>
+                  </div>
+                </label>
+                <div className="divider">
+                  <ArrowDown size={22} />
+                </div>
+                Recipient gets
+                <div className="currency">
+                  <output>{money(inr)}</output>
+                  <b>
+                    <span>₹</span> INR
+                  </b>
+                </div>
+                <small>1 USDC = ₹{rate} · Simulated</small>
+                <button className="pill">
+                  Continue <ArrowRight size={16} />
+                </button>
+              </form>
+            )}
           </div>
-          <strong>{money(held)}</strong>
-          <small>Simulated balance</small>
-          <div className="wallet" />
-        </a>
-        <form
-          className="quote glass"
-          onSubmit={(e) => {
-            e.preventDefault();
-            location.hash = "create/" + inr;
-          }}
-        >
-          <label>
-            You send
-            <div className="currency">
-              <input
-                type="number"
-                aria-label="USDC amount"
-                min=".01"
-                max="11764705"
-                step=".01"
-                required
-                value={amount}
-                onChange={(e) => change(e.target.value)}
-              />
-              <b>
-                <span>$</span> USDC
-              </b>
-            </div>
-          </label>
-          <div className="divider">
-            <ArrowDown size={22} />
-          </div>
-          Recipient gets
-          <div className="currency">
-            <output>{money(inr)}</output>
-            <b>
-              <span>₹</span> INR
-            </b>
-          </div>
-          <small>1 USDC = ₹{rate} · Simulated</small>
-          <button className="pill">
-            Continue <ArrowRight size={16} />
-          </button>
-        </form>
-      </div>
+        </section>
+      ))}
       <footer>
-        {slides.map(({ icon: Icon, title }, i) => (
-          <button aria-pressed={i === index} key={title} onClick={() => set(i)}>
-            <Icon size={20} />
-            {title}
-          </button>
-        ))}
+        <button onClick={() => go((index + 1) % 8)} className="advance">
+          <ArrowDown size={16} />
+          {index === 7 ? "Back to top" : "Scroll to explore"}
+        </button>
+        <div className="chapters">
+          {chapters.map(([name], i) => (
+            <button
+              key={name}
+              aria-label={name}
+              title={name}
+              aria-current={index === i}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+        <span>
+          0{index + 1} <em>/ 08</em>
+        </span>
       </footer>
     </main>
   );
@@ -399,7 +533,7 @@ function App() {
   }
   return (
     <div className={current[0] ? "app inside" : "app"}>
-      <div className="scene" />
+      {current[0] && <div className="scene" />}
       <header>
         <a href="#" className="logo" onClick={() => toggle(false)}>
           <svg
