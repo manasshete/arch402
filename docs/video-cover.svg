@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410">
+  <title>Watch Arch402 in action · 2 minutes 23 seconds</title>
+  <desc>Follow a USDC escrow from funding to two verified milestone releases on Stellar Testnet.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".65">
+      <stop stop-color="#151b29"/>
+      <stop offset="1" stop-color="#292e48"/>
+    </linearGradient>
+    <linearGradient id="lime" x2="1" y2=".5">
+      <stop stop-color="#deff94"/>
+      <stop offset="1" stop-color="#8febcc"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#9afa9c" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#8febcc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="globe" cx=".35" cy=".25" r=".8">
+      <stop stop-color="#3a6170"/>
+      <stop offset="1" stop-color="#181f34"/>
+    </radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#c5d8ff" opacity=".22"/>
+    </pattern>
+    <clipPath id="card"><rect width="1200" height="410" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <rect width="1200" height="410" fill="url(#base)"/>
+    <rect x="660" width="540" height="410" fill="url(#dots)"/>
+    <circle cx="925" cy="205" r="310" fill="url(#aura)"/>
+    <g transform="translate(924 201) rotate(-18)">
+      <ellipse rx="245" ry="87" stroke="#99e2cb" stroke-width="2" opacity=".52" fill="none"/>
+      <circle r="157" fill="url(#globe)" stroke="#87cfc0" stroke-width="1.5"/>
+      <g stroke="#9edccb" stroke-width="1.4" opacity=".43" fill="none">
+        <ellipse rx="113" ry="157"/>
+        <ellipse rx="53" ry="157"/>
+        <ellipse rx="157" ry="58"/>
+        <path d="M-137-77Q0-141 137-77M-137 77Q0 141 137 77M0-157V157"/>
+      </g>
+      <path d="M-245 0a245 87 0 0 0 490 0" stroke="url(#lime)" stroke-width="3" fill="none"/>
+      <circle cx="-190" cy="55" r="9" fill="#c8fc7f"/>
+      <circle cx="210" cy="-45" r="7" fill="#a8f8d8"/>
+    </g>
+    <circle cx="924" cy="201" r="89" stroke="#e7ffc8" stroke-opacity=".45" stroke-width="2" fill="#182233" fill-opacity=".76"/>
+    <circle cx="924" cy="201" r="74" fill="url(#lime)"/>
+    <path d="M906 166Q902 164 902 171V231Q902 238 908 235L957 205Q964 201 957 197Z" fill="#152131"/>
+    <g transform="translate(66 54)" fill="none" stroke="#bcf66c" stroke-width="3.5" stroke-linecap="round">
+      <path d="M0 28V18a18 18 0 0 1 36 0v10M7 28V18a11 11 0 0 1 22 0v10M14 28V18a4 4 0 0 1 8 0v10"/>
+    </g>
+    <text x="116" y="80" font-size="30" font-weight="700" fill="#f5f8ff">Arch402</text>
+    <text x="62" y="175" font-size="68" font-weight="700" letter-spacing="-2.5" fill="#f5f8ff">One deposit.</text>
+    <text x="62" y="249" font-size="68" font-weight="700" letter-spacing="-2.5" fill="url(#lime)">Two releases.</text>
+    <text x="67" y="302" font-size="25" fill="#ccd6e8">Watch the escrow flow on Stellar Testnet</text>
+    <rect x="67" y="349" width="549" height="4" rx="2" fill="#48546b"/>
+    <rect x="67" y="349" width="158" height="4" rx="2" fill="#bcf66c"/>
+    <circle cx="225" cy="351" r="7" fill="#bcf66c"/>
+    <rect x="1082" y="339" width="90" height="44" rx="12" fill="#101521"/>
+    <text x="1127" y="370" font-size="25" font-weight="600" text-anchor="middle" fill="#f5f8ff">2:23</text>
+  </g>
+</svg>

@@ -7,7 +7,7 @@
   </picture>
 </h1>
 
-**[Open Arch402 ↗](https://arch402.vercel.app/#create)** · [On-chain proof](#on-chain-proof) · [Quickstart](#quickstart) · [Architecture](#architecture) · [API](#api-reference)
+**[Open Arch402 ↗](https://arch402.vercel.app/#create)** · [Watch the video](#hackathon-video) · [On-chain proof](#on-chain-proof) · [Quickstart](#quickstart) · [Architecture](#architecture) · [API](#api-reference)
 
 Stellar Testnet · Trustless Work · Reflector · Build Your Bridge
 </div>
@@ -15,6 +15,14 @@ Stellar Testnet · Trustless Work · Reflector · Build Your Bridge
 ---
 
 Freelancers and clients working across borders need a clear answer to two questions. Has the client set aside the money, and what needs to happen before it is released? Arch402 puts both on-chain. A client funds a USDC escrow, the service provider submits milestone evidence, and the designated wallet approves and releases each payment. The browser wallet signs transactions and Arch402 verifies their receipts through Stellar RPC.
+
+## Hackathon video
+
+<a href="https://arch402.vercel.app/Arch402-Live.mp4"><img src="docs/video-cover.svg" width="100%" alt="Watch the Arch402 hackathon video — one deposit, two verified releases on Stellar Testnet (2 minutes 23 seconds)"></a>
+
+**[▶ Watch in 1080p](https://arch402.vercel.app/Arch402-Live.mp4)** · [Download MP4 · 21 MB](https://github.com/manasshete/arch402/raw/refs/heads/main/apps/web/public/Arch402-Live.mp4)
+
+The walkthrough shows the live app, a Reflector quote, and both release receipts from the three-wallet API test. Skip to **1:43** for the on-screen ledger checks.
 
 ## From agreement to payout
 
